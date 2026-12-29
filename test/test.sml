@@ -37,5 +37,51 @@ struct
     val () = section "Snowball English"
     val () = checkString "snowball identity on test" (S.porter "test", S.snowballEnglish "test")
     val () = checkString "snowball strips apostrophe-s" (S.porter "dog", S.snowballEnglish "dog's")
+
+    (* Expected stems were produced by the Snowball project's own C stemmer
+       (the "english" dictionary shipped with PostgreSQL 16). *)
+    fun snow (word, stem) =
+      checkString (word ^ "->" ^ stem) (stem, S.snowballEnglish word)
+    val () = section "Snowball English: whole-word exceptions"
+    val () = List.app snow
+      [ ("skis","ski"), ("skies","sky"), ("dying","die"), ("lying","lie")
+      , ("tying","tie"), ("idly","idl"), ("gently","gentl"), ("ugly","ugli")
+      , ("early","earli"), ("only","onli"), ("singly","singl")
+      , ("sky","sky"), ("news","news"), ("howe","howe"), ("atlas","atlas")
+      , ("cosmos","cosmos"), ("bias","bias"), ("andes","andes") ]
+    val () = section "Snowball English: left alone after step 1a"
+    val () = List.app snow
+      [ ("inning","inning"), ("innings","inning"), ("outing","outing")
+      , ("canning","canning"), ("herring","herring"), ("earring","earring")
+      , ("proceed","proceed"), ("exceed","exceed"), ("succeeds","succeed") ]
+    val () = section "Snowball English: short words, y and apostrophes"
+    val () = List.app snow
+      [ ("s'","s'"), ("'s","'s"), ("dog's","dog"), ("dogs'","dog")
+      , ("'tis","tis"), ("y","y"), ("by","by"), ("say","say")
+      , ("sayings","say"), ("youth","youth"), ("yes","yes")
+      , ("boyish","boyish"), ("cry","cri") ]
+    val () = section "Snowball English: steps 1a and 1b"
+    val () = List.app snow
+      [ ("caresses","caress"), ("ties","tie"), ("cries","cri")
+      , ("gas","gas"), ("this","this"), ("gaps","gap"), ("kiwis","kiwi")
+      , ("bus","bus"), ("agreed","agre"), ("feed","feed")
+      , ("proceedingly","proceed"), ("fairly","fair")
+      , ("luxuriated","luxuri"), ("troubled","troubl"), ("hopping","hop")
+      , ("hoping","hope"), ("fizzed","fizz"), ("bed","bed"), ("sing","sing") ]
+    val () = section "Snowball English: steps 2 to 5"
+    val () = List.app snow
+      [ ("generously","generous"), ("generation","generat")
+      , ("communism","communism"), ("arsenal","arsenal")
+      , ("national","nation"), ("relational","relat")
+      , ("fluently","fluentli"), ("conformably","conform")
+      , ("radically","radic"), ("analogy","analog"), ("apology","apolog")
+      , ("hopefully","hope"), ("restlessly","restless"), ("quickly","quick")
+      , ("formalize","formal"), ("formative","format"), ("negative","negat")
+      , ("electricity","electr"), ("goodness","good")
+      , ("replacement","replac"), ("adoption","adopt")
+      , ("communion","communion"), ("rate","rate"), ("control","control")
+      , ("roll","roll"), ("knightly","knight") ]
+    val () = checkString "input is lowercased" ("generous", S.snowballEnglish "GENEROUSLY")
+    val () = checkString "empty word" ("", S.snowballEnglish "")
   in Harness.run () end
 end
