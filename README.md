@@ -7,9 +7,10 @@ English word stemming for Standard ML. Implements two algorithms:
 - **Porter stemmer** — the classic 1980 algorithm (steps 1a through 5b);
   fast and widely used in IR systems. Output matches Porter's reference
   vocabulary (e.g. `agreed` → `agre`, `relational` → `relat`).
-- **Snowball English** — a Porter2-style variant that additionally strips
-  apostrophe possessives (step 0) before applying the Porter pipeline, so
-  `dog's` and `dog` stem alike.
+- **Snowball English** — the Porter2 algorithm, as shipped in Snowball 1 and 2:
+  apostrophe possessives (step 0), the R1/R2 regions, revised suffix rules and
+  the exception lists. `dog's` and `dog` stem alike, and `generously` →
+  `generous`, `dying` → `die`, `news` → `news`.
 
 Both functions are purely functional, allocation-light string-to-string maps.
 
@@ -24,6 +25,7 @@ Stemmer.porter "relational"       (* "relat" *)
 
 Stemmer.snowballEnglish "running" (* "run" *)
 Stemmer.snowballEnglish "dog's"   (* "dog" *)
+Stemmer.snowballEnglish "fairly"  (* "fair" *)
 
 Stemmer.stem "cats"               (* "cat"; alias for porter *)
 Stemmer.stemAll ["cats","ponies"] (* ["cat","poni"] *)

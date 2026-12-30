@@ -4,7 +4,7 @@ signature STEMMER =
 sig
   (* Classic Porter (1980) stemmer, steps 1a through 5b. *)
   val porter : string -> string
-  (* Snowball English (Porter2) variant; distinct from `porter`. *)
+  (* Snowball English (Porter2), as in Snowball 1 and 2; distinct from `porter`. *)
   val snowballEnglish : string -> string
   (* Alias for `porter`. *)
   val stem : string -> string
